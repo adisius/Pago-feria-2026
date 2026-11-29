@@ -5,38 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
-<meta name="theme-color" content="#e30613">
-<title>Datos de transferencia</title>
+<meta name="theme-color" content="#ffd84d">
+<title>Puesto del 6° básico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-  body { cursor:pointer; margin:0; background:#f4f5f7; color:#16181d; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size:16px; line-height:1.45; }
-  .wrap { max-width:440px; margin:0 auto; padding:24px 16px 40px; }
-  h1 { font-size:22px; margin:0 0 16px; }
-  .aviso { display:none; border-radius:12px; padding:12px 14px; margin:0 0 16px; font-weight:600; }
-  .aviso.ok { display:block; background:#dcfce7; color:#14532d; border:1px solid #86efac; }
-  .datos { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:14px 16px; font-size:17px; font-weight:600; white-space:pre-line; word-wrap:break-word; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; }
-  .btn { display:block; width:100%; margin:16px 0 0; padding:16px; border:0; border-radius:12px; background:#e30613; color:#fff; font-family:inherit; font-size:18px; font-weight:700; cursor:pointer; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-  .btn.hecho { background:#15803d; }
-  .nota { color:#6b7280; font-size:13px; text-align:center; margin:12px 0 0; }
-  @media (prefers-color-scheme: dark) {
-    body { background:#0f1115; color:#f3f4f6; }
-    .datos { background:#1a1d23; border-color:#2a2e36; }
-    .nota { color:#9ca3af; }
-  }
+  body { cursor:pointer; margin:0; background:#fff6cc; color:#3b2a1a; font-family:"Fredoka", "Arial Rounded MT Bold", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size:17px; line-height:1.4;
+         background-image:radial-gradient(#ffe27a 2px, transparent 2px); background-size:22px 22px; }
+  .wrap { max-width:440px; margin:0 auto; padding:22px 16px 36px; }
+  .top { text-align:center; margin-bottom:14px; }
+  .emojis { font-size:34px; letter-spacing:4px; }
+  h1 { font-size:27px; margin:4px 0 2px; color:#d62828; }
+  .sub { margin:0; font-size:17px; color:#5a4632; font-weight:500; }
+  .card { background:#fff; border:3px solid #3b2a1a; border-radius:20px; padding:14px 16px; box-shadow:4px 4px 0 #3b2a1a; }
+  .card h2 { margin:0 0 8px; font-size:18px; color:#2d7a2d; }
+  .aviso { display:none; border-radius:16px; padding:12px 14px; margin:0 0 14px; font-weight:600; text-align:center; }
+  .aviso.ok { display:block; background:#d9f7c8; color:#1f5c1f; border:3px solid #2d7a2d; }
+  .datos { font-size:18px; font-weight:600; white-space:pre-line; word-wrap:break-word; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; }
+  .btn { display:block; width:100%; margin:16px 0 0; padding:16px; border:3px solid #3b2a1a; border-radius:18px; background:#ff5a5f; color:#fff; font-family:inherit; font-size:20px; font-weight:700; cursor:pointer; box-shadow:4px 4px 0 #3b2a1a; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .btn:active { -webkit-transform:translate(2px,2px); transform:translate(2px,2px); box-shadow:2px 2px 0 #3b2a1a; }
+  .btn.hecho { background:#3fae49; }
+  .nota { color:#7a6650; font-size:14px; text-align:center; margin:10px 0 0; }
+  .menu { margin-top:22px; }
+  .menu ul { list-style:none; margin:0; padding:0; }
+  .menu li { display:-webkit-box; display:flex; -webkit-box-pack:justify; justify-content:space-between; padding:6px 0; border-bottom:2px dashed #f1e2b0; }
+  .menu li:last-child { border-bottom:0; }
+  .precio { font-weight:700; white-space:nowrap; margin-left:10px; }
+  .antes { text-decoration:line-through; color:#a8957d; font-weight:500; font-size:14px; margin-right:6px; }
+  .pie { text-align:center; margin-top:22px; font-weight:600; color:#5a4632; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Datos de transferencia</h1>
+  <div class="top">
+    <div class="emojis">🍋🍓🍦</div>
+    <h1>¡Gracias por tu compra!</h1>
+    <p class="sub">Puesto del 6° básico 💛</p>
+  </div>
   <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
-  <div id="datos" class="datos">Tomas Roca Gumucio
+  <div class="card">
+    <h2>Datos para transferir</h2>
+    <div id="datos" class="datos">Tomas Roca Gumucio
 10.712.852-2
 Cuenta Corriente
 0 000 06 87836 9
 Banco Santander
 tomas.roca.gumucio@gmail.com</div>
-  <button id="btn" class="btn" type="button">Copiar datos</button>
+  </div>
+  <button id="btn" class="btn" type="button">📋 Copiar datos</button>
   <p class="nota">Si no se copia, mantén presionado el texto y elige "Copiar".</p>
+
+  <div class="card menu">
+    <h2>Nuestro menú 😋</h2>
+    <ul>
+      <li><span>🍦 Helado</span><span class="precio">$1.000</span></li>
+      <li><span>🍓 Brochetas</span><span class="precio">$1.500</span></li>
+      <li><span>🍋 Limonada</span><span class="precio">$1.500</span></li>
+      <li><span>🍰 Queque</span><span class="precio"><span class="antes">$2.000</span>$1.500</span></li>
+      <li><span>🥧 Pie de limón</span><span class="precio"><span class="antes">$3.500</span>$2.000</span></li>
+      <li><span>🌀 Rollitos de canela</span><span class="precio">$2.500</span></li>
+      <li><span>🥤 Frappé</span><span class="precio">$3.500</span></li>
+    </ul>
+  </div>
+  <p class="pie">Hecho con mucho cariño por los niños del 6° básico ✨</p>
 </div>
 <script>
 // Escrito en JavaScript antiguo (ES5) a propósito: funciona en teléfonos viejos
@@ -52,8 +85,8 @@ tomas.roca.gumucio@gmail.com</div>
 
   function exito() {
     copiado = true;
-    mostrar("ok", "✓ Datos copiados. Pégalos en la app de tu banco.");
-    btn.textContent = "✓ Copiado — copiar de nuevo";
+    mostrar("ok", "¡Listo! 🎉 Datos copiados. Ahora pégalos en la app de tu banco.");
+    btn.textContent = "✓ ¡Copiado! — volver a copiar";
     btn.className = "btn hecho";
     try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
   }
