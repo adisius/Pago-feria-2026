@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no, email=no">
+<title>Datos de transferencia</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --text:#16181d; --muted:#6b7280; --line:#e5e7eb; --accent:#e30613; --ok:#15803d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1115; --card:#1a1d23; --text:#f3f4f6; --muted:#9ca3af; --line:#2a2e36; --ok:#4ade80; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:440px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 20px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:12px; padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .info { flex:1; min-width:0; }
+  .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .value { font-size:17px; font-weight:600; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; }
+  button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--text); padding:8px 12px; font-size:14px; font-weight:600; white-space:nowrap; }
+  button.main { width:100%; margin-top:16px; padding:14px; font-size:17px; border:0; background:var(--accent); color:#fff; }
+  button.done { color:var(--ok); border-color:var(--ok); }
+  button.main.done { background:var(--ok); color:#fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Datos de transferencia</h1>
+  <p class="sub">Toca "Copiar" para copiar cada dato, o copia todo de una vez.</p>
+  <div class="card" id="list"></div>
+  <button class="main" id="all">Copiar todo</button>
+</main>
+<script>
+  const datos = [
+    ["Nombre", "Tomas Roca Gumucio"],
+    ["RUT", "10.712.852-2"],
+    ["Banco", "Banco Santander"],
+    ["Tipo de cuenta", "Cuenta Corriente"],
+    ["N° de cuenta", "0 000 06 87836 9", "000068783669"],
+    ["Correo", "tomas.roca.gumucio@gmail.com"]
+  ];
+  // Copia compatible con iPhone (Safari/Chrome iOS) y Android (Chrome/Samsung/Firefox).
+  // 1) API moderna del portapapeles (requiere HTTPS, que GitHub Pages da).
+  // 2) Respaldo con execCommand, con la técnica de selección que exige iOS.
+  // 3) Si todo falla, se selecciona el texto en pantalla para copiarlo a mano.
+  function copiaRespaldo(texto) {
+    const t = document.createElement("textarea");
+    t.value = texto;
+    t.setAttribute("readonly", "");
+    t.contentEditable = "true";
+    t.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;";
+    document.body.appendChild(t);
+    const esIOS = /ipad|iphone|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (esIOS) {
+      const r = document.createRange(); r.selectNodeContents(t);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      t.setSelectionRange(0, texto.length);
+    } else {
+      t.select();
+    }
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    t.remove();
+    window.getSelection().removeAllRanges();
+    return ok;
+  }
+  function seleccionarEnPantalla(el) {
+    const r = document.createRange(); r.selectNodeContents(el);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+  async function copiar(texto, btn, etiqueta, elValor) {
+    let ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(texto); ok = true; } catch (e) { ok = false; }
+    }
+    if (!ok) ok = copiaRespaldo(texto);
+    if (ok) {
+      btn.textContent = "Copiado ✓"; btn.classList.add("done");
+      if (navigator.vibrate) navigator.vibrate(30);
+    } else {
+      if (elValor) seleccionarEnPantalla(elValor);
+      btn.textContent = "Mantén presionado el texto";
+    }
+    setTimeout(() => { btn.textContent = etiqueta; btn.classList.remove("done"); }, 1800);
+  }
+  const list = document.getElementById("list");
+  for (const [label, valor, copia] of datos) {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = '<div class="info"><div class="label"></div><div class="value"></div></div><button>Copiar</button>';
+    row.querySelector(".label").textContent = label;
+    row.querySelector(".value").textContent = valor;
+    const b = row.querySelector("button");
+    b.onclick = () => copiar(copia || valor, b, "Copiar", row.querySelector(".value"));
+    list.appendChild(row);
+  }
+  const all = document.getElementById("all");
+  all.onclick = () => copiar(datos.map(d => d[1]).join("\n"), all, "Copiar todo", list);
+</script>
+</body>
+</html>
