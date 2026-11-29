@@ -134,16 +134,25 @@ Correo: tomas.roca.gumucio@gmail.com</div>
     } catch (e) {}
   }
 
-  // Copia ante un toque del usuario. El método clásico va primero porque es
-  // síncrono y no pierde el permiso del toque (clave en iPhone). Si falla,
-  // se intenta la API moderna.
-  function copiarConToque() {
-    if (copiaClasica()) { exito(); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(TEXTO).then(exito, seleccionarEnPantalla);
-      return;
-    }
+  // Copia ante un toque del usuario.
+  // Primero la API moderna del portapapeles: es la confiable en iPhone y Android
+  // actuales y se llama directo dentro del toque. El método antiguo queda como
+  // respaldo para navegadores viejos o internos (WhatsApp, Instagram) que no la tienen.
+  function fallo() {
     seleccionarEnPantalla();
+    mostrar("ok", "Mant\u00e9n presionado el texto marcado y elige \"Copiar\".");
+  }
+  function copiarConToque() {
+    var hayApi = !!(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext);
+    if (hayApi) {
+      var promesa;
+      try { promesa = navigator.clipboard.writeText(TEXTO); } catch (e) { promesa = null; }
+      if (promesa && promesa.then) {
+        promesa.then(exito, function () { if (copiaClasica()) exito(); else fallo(); });
+        return;
+      }
+    }
+    if (copiaClasica()) exito(); else fallo();
   }
 
   // 1) Intento automático al abrir (Chrome en Android y en computador suelen permitirlo).
