@@ -119,7 +119,26 @@ Correo: tomas.roca.gumucio@gmail.com</div>
       } else {
         t.focus(); t.select();
       }
-      ok = document.execCommand("copy");
+      // Verificación: execCommand puede devolver "true" sin copiar nada (pasa en
+      // algunos iPhone). Por eso escuchamos el evento "copy" y escribimos el texto
+      // nosotros mismos: solo damos el OK si el evento ocurrió y el texto se guardó.
+      var confirmado = false;
+      var alCopiar = function (ev) {
+        try {
+          if (ev.clipboardData && ev.clipboardData.setData) {
+            ev.clipboardData.setData("text/plain", TEXTO);
+            confirmado = ev.clipboardData.getData("text/plain") === TEXTO || !ev.clipboardData.getData;
+            ev.preventDefault();
+          } else if (window.clipboardData && window.clipboardData.setData) {
+            confirmado = window.clipboardData.setData("Text", TEXTO);
+          }
+        } catch (er) { confirmado = false; }
+      };
+      document.addEventListener("copy", alCopiar, true);
+      var resultado = false;
+      try { resultado = document.execCommand("copy"); } catch (e2) { resultado = false; }
+      document.removeEventListener("copy", alCopiar, true);
+      ok = resultado && confirmado;
     } catch (e) { ok = false; }
     document.body.removeChild(t);
     try { window.getSelection().removeAllRanges(); } catch (e) {}
@@ -142,13 +161,29 @@ Correo: tomas.roca.gumucio@gmail.com</div>
     seleccionarEnPantalla();
     mostrar("ok", "Mant\u00e9n presionado el texto marcado y elige \"Copiar\".");
   }
+  // Confirmación extra: si el navegador YA tiene permiso para leer el portapapeles
+  // (no se lo pedimos, para no molestar), leemos lo copiado y lo comparamos.
+  function confirmarYExito() {
+    try {
+      if (navigator.permissions && navigator.permissions.query && navigator.clipboard && navigator.clipboard.readText) {
+        navigator.permissions.query({ name: "clipboard-read" }).then(function (st) {
+          if (st.state !== "granted") { exito(); return; }
+          navigator.clipboard.readText().then(function (t) {
+            if (t === TEXTO) exito(); else fallo();
+          }, function () { exito(); });
+        }, function () { exito(); });
+        return;
+      }
+    } catch (e) {}
+    exito();
+  }
   function copiarConToque() {
     var hayApi = !!(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext);
     if (hayApi) {
       var promesa;
       try { promesa = navigator.clipboard.writeText(TEXTO); } catch (e) { promesa = null; }
       if (promesa && promesa.then) {
-        promesa.then(exito, function () { if (copiaClasica()) exito(); else fallo(); });
+        promesa.then(confirmarYExito, function () { if (copiaClasica()) exito(); else fallo(); });
         return;
       }
     }
@@ -159,7 +194,7 @@ Correo: tomas.roca.gumucio@gmail.com</div>
   function intentoAutomatico() {
     if (copiado) return;
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(TEXTO).then(exito, function () {});
+      navigator.clipboard.writeText(TEXTO).then(confirmarYExito, function () {});
     }
   }
 
