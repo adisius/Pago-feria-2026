@@ -59,6 +59,7 @@ Correo: tomas.roca.gumucio@gmail.com</div>
   </div>
   <button id="btn" class="btn" type="button">📋 Copiar datos</button>
   <p class="nota">Si no se copia, mantén presionado el texto y elige "Copiar".</p>
+  <pre id="diag" style="display:none;white-space:pre-wrap;font:12px/1.4 monospace;background:#fff;border:2px dashed #999;border-radius:10px;padding:10px;margin-top:12px;"></pre>
 
   <div class="card menu">
     <h2>Nuestro menú 😋</h2>
@@ -85,10 +86,20 @@ Correo: tomas.roca.gumucio@gmail.com</div>
   var btn = document.getElementById("btn");
   var cajaDatos = document.getElementById("datos");
   var copiado = false;
+  var DIAG = /[?&]diag/.test(location.search);
+  var diagEl = document.getElementById("diag");
+  function log(m) {
+    if (!DIAG) return;
+    diagEl.style.display = "block";
+    var t = new Date(); diagEl.textContent += ("0"+t.getSeconds()).slice(-2) + "." + ("00"+t.getMilliseconds()).slice(-3) + "  " + m + "\n";
+  }
+  log("Navegador: " + navigator.userAgent);
+  log("HTTPS: " + window.isSecureContext + " | API portapapeles: " + !!(navigator.clipboard && navigator.clipboard.writeText));
 
   function mostrar(tipo, msg) { aviso.className = "aviso " + tipo; aviso.textContent = msg; }
 
   function exito() {
+    log("OK: aviso de copiado mostrado");
     copiado = true;
     mostrar("ok", "¡Listo! 🎉 Datos copiados. Ahora pégalos en la app de tu banco.");
     btn.textContent = "✓ ¡Copiado! — volver a copiar";
@@ -139,6 +150,7 @@ Correo: tomas.roca.gumucio@gmail.com</div>
       try { resultado = document.execCommand("copy"); } catch (e2) { resultado = false; }
       document.removeEventListener("copy", alCopiar, true);
       ok = resultado && confirmado;
+      log("Metodo antiguo: execCommand=" + resultado + " evento copy confirmado=" + confirmado);
     } catch (e) { ok = false; }
     document.body.removeChild(t);
     try { window.getSelection().removeAllRanges(); } catch (e) {}
@@ -158,6 +170,7 @@ Correo: tomas.roca.gumucio@gmail.com</div>
   // actuales y se llama directo dentro del toque. El método antiguo queda como
   // respaldo para navegadores viejos o internos (WhatsApp, Instagram) que no la tienen.
   function fallo() {
+    log("FALLO: no se pudo copiar, se marca el texto");
     seleccionarEnPantalla();
     mostrar("ok", "Mant\u00e9n presionado el texto marcado y elige \"Copiar\".");
   }
@@ -178,12 +191,13 @@ Correo: tomas.roca.gumucio@gmail.com</div>
     exito();
   }
   function copiarConToque() {
+    log("Toque recibido en: " + (window.event && window.event.type));
     var hayApi = !!(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext);
     if (hayApi) {
       var promesa;
-      try { promesa = navigator.clipboard.writeText(TEXTO); } catch (e) { promesa = null; }
+      try { promesa = navigator.clipboard.writeText(TEXTO); log("API moderna: llamada"); } catch (e) { promesa = null; log("API moderna: error al llamar " + e); }
       if (promesa && promesa.then) {
-        promesa.then(confirmarYExito, function () { if (copiaClasica()) exito(); else fallo(); });
+        promesa.then(function () { log("API moderna: confirmada"); confirmarYExito(); }, function (er) { log("API moderna: rechazada " + (er && (er.name + " " + er.message))); if (copiaClasica()) exito(); else fallo(); });
         return;
       }
     }
@@ -194,7 +208,7 @@ Correo: tomas.roca.gumucio@gmail.com</div>
   function intentoAutomatico() {
     if (copiado) return;
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(TEXTO).then(confirmarYExito, function () {});
+      navigator.clipboard.writeText(TEXTO).then(function () { log("Copia al abrir: confirmada"); confirmarYExito(); }, function (er) { log("Copia al abrir: bloqueada (normal en iPhone) " + (er && er.name)); });
     }
   }
 
