@@ -50,12 +50,12 @@
   <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
   <div class="card">
     <h2>Datos para transferir</h2>
-    <div id="datos" class="datos">Tomas Roca Gumucio
-10.712.852-2
-Cuenta Corriente
-0 000 06 87836 9
-Banco Santander
-tomas.roca.gumucio@gmail.com</div>
+    <div id="datos" class="datos">Nombre: Tomas Roca Gumucio
+RUT: 10.712.852-2
+Banco: Banco Santander
+Tipo de cuenta: Cuenta Corriente
+Número de cuenta: 000006878369
+Correo: tomas.roca.gumucio@gmail.com</div>
   </div>
   <button id="btn" class="btn" type="button">📋 Copiar datos</button>
   <p class="nota">Si no se copia, mantén presionado el texto y elige "Copiar".</p>
@@ -80,7 +80,7 @@ tomas.roca.gumucio@gmail.com</div>
 // Escrito en JavaScript antiguo (ES5) a propósito: funciona en teléfonos viejos
 // y en los navegadores internos de WhatsApp, Instagram, Facebook, etc.
 (function () {
-  var TEXTO = "Tomas Roca Gumucio\n10.712.852-2\nCuenta Corriente\n0 000 06 87836 9\nBanco Santander\ntomas.roca.gumucio@gmail.com";
+  var TEXTO = "Nombre: Tomas Roca Gumucio\nRUT: 10.712.852-2\nBanco: Banco Santander\nTipo de cuenta: Cuenta Corriente\nNúmero de cuenta: 000006878369\nCorreo: tomas.roca.gumucio@gmail.com";
   var aviso = document.getElementById("aviso");
   var btn = document.getElementById("btn");
   var cajaDatos = document.getElementById("datos");
