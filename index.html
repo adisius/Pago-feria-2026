@@ -138,8 +138,8 @@ Correo: tomas.roca.gumucio@gmail.com</div>
         try {
           if (ev.clipboardData && ev.clipboardData.setData) {
             ev.clipboardData.setData("text/plain", TEXTO);
-            confirmado = ev.clipboardData.getData("text/plain") === TEXTO || !ev.clipboardData.getData;
             ev.preventDefault();
+            confirmado = true; // setData no falló: el texto quedó en el portapapeles
           } else if (window.clipboardData && window.clipboardData.setData) {
             confirmado = window.clipboardData.setData("Text", TEXTO);
           }
@@ -190,7 +190,11 @@ Correo: tomas.roca.gumucio@gmail.com</div>
     } catch (e) {}
     exito();
   }
+  var enCurso = false;
   function copiarConToque() {
+    if (enCurso) { log("Copia ya en curso, se ignora toque repetido"); return; }
+    enCurso = true;
+    setTimeout(function () { enCurso = false; }, 800);
     log("Toque recibido en: " + (window.event && window.event.type));
     var hayApi = !!(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext);
     if (hayApi) {
@@ -223,8 +227,8 @@ Correo: tomas.roca.gumucio@gmail.com</div>
     copiarConToque();
   }
   document.addEventListener("click", primerToque, false);
-  // iPhone: además del click, el fin de un toque también cuenta como gesto.
-  document.addEventListener("touchend", primerToque, false);
+  // (iPhone dispara "click" en toda la página gracias a cursor:pointer en body;
+  //  no se escucha también "touchend" para no lanzar dos copias por un mismo toque.)
 
   if (document.readyState === "complete" || document.readyState === "interactive") {
     setTimeout(intentoAutomatico, 50);
