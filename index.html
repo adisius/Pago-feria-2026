@@ -4,102 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="format-detection" content="telephone=no, email=no">
+<meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
+<meta name="theme-color" content="#e30613">
 <title>Datos de transferencia</title>
 <style>
-  :root { --bg:#f4f5f7; --card:#fff; --text:#16181d; --muted:#6b7280; --line:#e5e7eb; --accent:#e30613; --ok:#15803d; }
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body { cursor:pointer; margin:0; background:#f4f5f7; color:#16181d; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size:16px; line-height:1.45; }
+  .wrap { max-width:440px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 16px; }
+  .aviso { display:none; border-radius:12px; padding:12px 14px; margin:0 0 16px; font-weight:600; }
+  .aviso.ok { display:block; background:#dcfce7; color:#14532d; border:1px solid #86efac; }
+  .aviso.info { display:block; background:#fef9c3; color:#713f12; border:1px solid #fde047; }
+  .datos { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:14px 16px; font-size:17px; font-weight:600; white-space:pre-line; word-wrap:break-word; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; }
+  .btn { display:block; width:100%; margin:16px 0 0; padding:16px; border:0; border-radius:12px; background:#e30613; color:#fff; font-family:inherit; font-size:18px; font-weight:700; cursor:pointer; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .btn.hecho { background:#15803d; }
+  .nota { color:#6b7280; font-size:13px; text-align:center; margin:12px 0 0; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#0f1115; --card:#1a1d23; --text:#f3f4f6; --muted:#9ca3af; --line:#2a2e36; --ok:#4ade80; }
+    body { background:#0f1115; color:#f3f4f6; }
+    .datos { background:#1a1d23; border-color:#2a2e36; }
+    .nota { color:#9ca3af; }
   }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  main { max-width:440px; margin:0 auto; padding:24px 16px 40px; }
-  h1 { font-size:22px; margin:0 0 4px; }
-  p.sub { color:var(--muted); margin:0 0 20px; font-size:14px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-  .row { display:flex; align-items:center; gap:12px; padding:12px 14px; border-top:1px solid var(--line); }
-  .row:first-child { border-top:0; }
-  .info { flex:1; min-width:0; }
-  .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-  .value { font-size:17px; font-weight:600; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; }
-  button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--text); padding:8px 12px; font-size:14px; font-weight:600; white-space:nowrap; }
-  button.main { width:100%; margin-top:16px; padding:14px; font-size:17px; border:0; background:var(--accent); color:#fff; }
-  button.done { color:var(--ok); border-color:var(--ok); }
-  button.main.done { background:var(--ok); color:#fff; }
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
   <h1>Datos de transferencia</h1>
-  <p class="sub">Toca "Copiar" para copiar cada dato, o copia todo de una vez.</p>
-  <div class="card" id="list"></div>
-  <button class="main" id="all">Copiar todo</button>
-</main>
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+  <div id="datos" class="datos">Tomas Roca Gumucio
+10.712.852-2
+Cuenta Corriente
+0 000 06 87836 9
+Banco Santander
+tomas.roca.gumucio@gmail.com</div>
+  <button id="btn" class="btn" type="button">Copiar datos</button>
+  <p class="nota">Si no se copia, mantén presionado el texto y elige "Copiar".</p>
+</div>
 <script>
-  const datos = [
-    ["Nombre", "Tomas Roca Gumucio"],
-    ["RUT", "10.712.852-2"],
-    ["Banco", "Banco Santander"],
-    ["Tipo de cuenta", "Cuenta Corriente"],
-    ["N° de cuenta", "0 000 06 87836 9", "000068783669"],
-    ["Correo", "tomas.roca.gumucio@gmail.com"]
-  ];
-  // Copia compatible con iPhone (Safari/Chrome iOS) y Android (Chrome/Samsung/Firefox).
-  // 1) API moderna del portapapeles (requiere HTTPS, que GitHub Pages da).
-  // 2) Respaldo con execCommand, con la técnica de selección que exige iOS.
-  // 3) Si todo falla, se selecciona el texto en pantalla para copiarlo a mano.
-  function copiaRespaldo(texto) {
-    const t = document.createElement("textarea");
-    t.value = texto;
+// Escrito en JavaScript antiguo (ES5) a propósito: funciona en teléfonos viejos
+// y en los navegadores internos de WhatsApp, Instagram, Facebook, etc.
+(function () {
+  var TEXTO = "Tomas Roca Gumucio\n10.712.852-2\nCuenta Corriente\n0 000 06 87836 9\nBanco Santander\ntomas.roca.gumucio@gmail.com";
+  var aviso = document.getElementById("aviso");
+  var btn = document.getElementById("btn");
+  var cajaDatos = document.getElementById("datos");
+  var copiado = false;
+
+  function mostrar(tipo, msg) { aviso.className = "aviso " + tipo; aviso.textContent = msg; }
+
+  function exito() {
+    copiado = true;
+    mostrar("ok", "✓ Datos copiados. Pégalos en la app de tu banco.");
+    btn.textContent = "✓ Copiado — copiar de nuevo";
+    btn.className = "btn hecho";
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+  }
+
+  // Método antiguo: funciona en casi todo, pero solo dentro de un toque.
+  // Usa la técnica de selección que exige iOS.
+  function copiaClasica() {
+    var t = document.createElement("textarea");
+    t.value = TEXTO;
     t.setAttribute("readonly", "");
-    t.contentEditable = "true";
-    t.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;";
+    t.style.position = "fixed"; t.style.top = "0"; t.style.left = "0";
+    t.style.width = "1px"; t.style.height = "1px"; t.style.padding = "0";
+    t.style.border = "0"; t.style.opacity = "0"; t.style.fontSize = "16px";
     document.body.appendChild(t);
-    const esIOS = /ipad|iphone|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (esIOS) {
-      const r = document.createRange(); r.selectNodeContents(t);
-      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      t.setSelectionRange(0, texto.length);
-    } else {
-      t.select();
-    }
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    t.remove();
-    window.getSelection().removeAllRanges();
+    var ok = false;
+    try {
+      var esIOS = /ipad|iphone|ipod/i.test(navigator.userAgent) ||
+                  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (esIOS) {
+        t.contentEditable = "true"; t.readOnly = false;
+        var r = document.createRange(); r.selectNodeContents(t);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        t.setSelectionRange(0, 999999);
+        t.readOnly = true;
+      } else {
+        t.focus(); t.select();
+      }
+      ok = document.execCommand("copy");
+    } catch (e) { ok = false; }
+    document.body.removeChild(t);
+    try { window.getSelection().removeAllRanges(); } catch (e) {}
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     return ok;
   }
-  function seleccionarEnPantalla(el) {
-    const r = document.createRange(); r.selectNodeContents(el);
-    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+
+  function seleccionarEnPantalla() {
+    try {
+      var r = document.createRange(); r.selectNodeContents(cajaDatos);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
   }
-  async function copiar(texto, btn, etiqueta, elValor) {
-    let ok = false;
-    if (navigator.clipboard && window.isSecureContext) {
-      try { await navigator.clipboard.writeText(texto); ok = true; } catch (e) { ok = false; }
+
+  // Copia ante un toque del usuario. El método clásico va primero porque es
+  // síncrono y no pierde el permiso del toque (clave en iPhone). Si falla,
+  // se intenta la API moderna.
+  function copiarConToque() {
+    if (copiaClasica()) { exito(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(TEXTO).then(exito, function () {
+        seleccionarEnPantalla();
+        mostrar("info", "Tu navegador no permite copiar automáticamente. Mantén presionado el texto y elige \"Copiar\".");
+      });
+      return;
     }
-    if (!ok) ok = copiaRespaldo(texto);
-    if (ok) {
-      btn.textContent = "Copiado ✓"; btn.classList.add("done");
-      if (navigator.vibrate) navigator.vibrate(30);
+    seleccionarEnPantalla();
+    mostrar("info", "Tu navegador no permite copiar automáticamente. Mantén presionado el texto y elige \"Copiar\".");
+  }
+
+  // 1) Intento automático al abrir (Chrome en Android y en computador suelen permitirlo).
+  function intentoAutomatico() {
+    if (copiado) return;
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(TEXTO).then(exito, function () {
+        if (!copiado) mostrar("info", "Toca la pantalla o el botón para copiar los datos.");
+      });
     } else {
-      if (elValor) seleccionarEnPantalla(elValor);
-      btn.textContent = "Mantén presionado el texto";
+      mostrar("info", "Toca la pantalla o el botón para copiar los datos.");
     }
-    setTimeout(() => { btn.textContent = etiqueta; btn.classList.remove("done"); }, 1800);
   }
-  const list = document.getElementById("list");
-  for (const [label, valor, copia] of datos) {
-    const row = document.createElement("div"); row.className = "row";
-    row.innerHTML = '<div class="info"><div class="label"></div><div class="value"></div></div><button>Copiar</button>';
-    row.querySelector(".label").textContent = label;
-    row.querySelector(".value").textContent = valor;
-    const b = row.querySelector("button");
-    b.onclick = () => copiar(copia || valor, b, "Copiar", row.querySelector(".value"));
-    list.appendChild(row);
+
+  // 2) El botón siempre copia (también sirve para volver a copiar).
+  btn.addEventListener("click", function (e) { e.stopPropagation(); copiarConToque(); }, false);
+
+  // 3) Si el intento automático fue bloqueado (iPhone, Firefox), el primer toque
+  //    en cualquier parte de la página copia los datos.
+  function primerToque(e) {
+    if (copiado) return;
+    if (e.target === btn) return;
+    copiarConToque();
   }
-  const all = document.getElementById("all");
-  all.onclick = () => copiar(datos.map(d => d[1]).join("\n"), all, "Copiar todo", list);
+  document.addEventListener("click", primerToque, false);
+  // iPhone: además del click, el fin de un toque también cuenta como gesto.
+  document.addEventListener("touchend", primerToque, false);
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    setTimeout(intentoAutomatico, 50);
+  } else {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(intentoAutomatico, 50); }, false);
+  }
+  // Algunos navegadores solo permiten copiar cuando la pestaña tiene el foco.
+  window.addEventListener("focus", function () { if (!copiado) intentoAutomatico(); }, false);
+})();
 </script>
 </body>
 </html>
